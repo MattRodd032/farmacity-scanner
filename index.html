@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escáner de Precios Farmacity</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; max-width: 720px; margin-inline: auto; }
+    h1 { font-size: 1.25rem; margin: 0 0 12px; text-align: center; }
+    .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    #reader { width: 100%; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+    .row { display: flex; gap: 8px; }
+    input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; min-width: 0; }
+    button { padding: 12px 16px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; font-size: 1rem; cursor: pointer; }
+    #btnScan { width: 100%; font-size: 1.05rem; padding: 14px; }
+    .prod-header { display: flex; gap: 14px; align-items: center; }
+    .prod-img-wrap { flex-shrink: 0; }
+    img.prod { width: 140px; height: 140px; object-fit: contain; background: #fff; border-radius: 10px; padding: 4px; display: block; }
+    .prod-info { flex: 1; min-width: 0; }
+    .precio-venta { font-size: 2.1rem; font-weight: 800; color: #4ade80; margin: 4px 0; line-height: 1.1; }
+    .precio-lista { text-decoration: line-through; color: #94a3b8; font-size: 1rem; }
+    .badge { display: inline-block; background: #dc2626; color: #fff; padding: 4px 8px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; margin-right: 6px; margin-bottom: 4px; }
+    .tag { display: inline-block; background: #334155; color: #e2e8f0; padding: 4px 8px; border-radius: 6px; font-size: 0.8rem; margin: 3px 4px 3px 0; }
+    .muted { color: #94a3b8; font-size: 0.85rem; }
+    ul { padding-left: 18px; margin: 6px 0; }
+    li { margin-bottom: 4px; font-size: 0.92rem; }
+    @media (max-width: 480px) {
+      .prod-header { flex-direction: column; align-items: center; text-align: center; }
+      img.prod { width: 180px; height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Escáner de Precios (Salta)</h1>
+
+  <div class="card">
+    <div id="reader"></div>
+    <button id="btnScan" onclick="toggleScanner()">Abrir cámara</button>
+    <div class="row" style="margin-top: 10px;">
+      <input id="eanInput" type="number" inputmode="numeric" placeholder="Ingresar código EAN manual..." />
+      <button onclick="buscarManual()">Buscar</button>
+    </div>
+  </div>
+
+  <div id="resultado"></div>
+
+  <script>
+    let scanner = null;
+    let scanning = false;
+
+    function fmt(n) {
+      return "$" + Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 0 });
+    }
+
+    async function toggleScanner() {
+      const btn = document.getElementById("btnScan");
+      if (scanning) {
+        await scanner.stop();
+        scanning = false;
+        btn.textContent = "Abrir cámara";
+        return;
+      }
+      scanner = new Html5Qrcode("reader");
+      try {
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 260, height: 140 } },
+          async (decodedText) => {
+            await scanner.stop();
+            scanning = false;
+            btn.textContent = "Abrir cámara";
+            document.getElementById("eanInput").value = decodedText;
+            consultarEAN(decodedText);
+          },
+          () => {}
+        );
+        scanning = true;
+        btn.textContent = "Cerrar cámara";
+      } catch (err) {
+        alert("No se pudo abrir la cámara. Verificá que estés entrando por HTTPS y con permiso de cámara habilitado.");
+      }
+    }
+
+    function buscarManual() {
+      const ean = document.getElementById("eanInput").value.trim();
+      if (ean) consultarEAN(ean);
+    }
+
+    document.getElementById("eanInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") buscarManual();
+    });
+
+    async function consultarEAN(ean) {
+      const cont = document.getElementById("resultado");
+      cont.innerHTML = `<div class="card">Consultando <b>${ean}</b>...</div>`;
+      try {
+        const res = await fetch(`/api/producto/${ean}`);
+        const d = await res.json();
+        if (!d.encontrado) {
+          cont.innerHTML = `<div class="card">No se encontró el código <b>${ean}</b> en farmacity.com.</div>`;
+          return;
+        }
+
+        const descHtml = (d.descuentos || []).map(x => `<span class="badge">${x}</span>`).join("");
+        const clustersHtml = (d.promos_clusters || []).map(x => `<span class="tag">${x}</span>`).join("");
+        const cuotasHtml = (d.cuotas_sin_interes || []).map(x => `<li>${x}</li>`).join("") || "<li class='muted'>Sin cuotas sin interés informadas</li>";
+        const bancariasHtml = (d.promos_bancarias_hoy || []).map(x => `<li>${x}</li>`).join("");
+        const tieneDesc = d.precio_lista > d.precio_venta;
+
+        cont.innerHTML = `
+          <div class="card">
+            <div class="prod-header">
+              ${d.imagen ? `<div class="prod-img-wrap"><img class="prod" src="${d.imagen}" alt="" /></div>` : ""}
+              <div class="prod-info">
+                <div class="muted">${d.marca} · ${d.categoria}</div>
+                <div style="font-weight: 700; font-size: 1.1rem; margin-top: 4px;">${d.nombre}</div>
+                <div style="margin-top: 8px;">${descHtml}</div>
+                ${tieneDesc ? `<div class="precio-lista">${fmt(d.precio_lista)}</div>` : ""}
+                <div class="precio-venta">${fmt(d.precio_venta)}</div>
+                <div class="muted">EAN: ${d.ean}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-weight: 700;">Cuotas sin interés (web)</div>
+            <ul>${cuotasHtml}</ul>
+          </div>
+
+          <div class="card">
+            <div style="font-weight: 700;">Etiquetas / Promos detectadas</div>
+            <div style="margin-top: 6px;">${clustersHtml || "<span class='muted'>Ninguna</span>"}</div>
+          </div>
+
+          <div class="card">
+            <div style="font-weight: 700;">Promos bancarias del día (manual)</div>
+            <ul>${bancariasHtml}</ul>
+          </div>
+        `;
+      } catch (e) {
+        cont.innerHTML = `<div class="card">Error consultando el servidor.</div>`;
+      }
+    }
+  </script>
+</body>
+</html>
