@@ -104,6 +104,28 @@ def consultar_vtex(query_str: str) -> list:
     return []
 
 def buscar_nombre_externo(ean: str) -> str:
+    # 1. Cadenas argentinas VTEX (devuelven el nombre exacto en español)
+    sitios_vtex = [
+        "https://www.simplicity.com.ar",
+        "https://www.farmaonline.com",
+    ]
+    for sitio in sitios_vtex:
+        try:
+            url = f"{sitio}/api/catalog_system/pub/products/search?fq=alternateIds_Ean:{ean}"
+            r = requests.get(url, headers=HEADERS, timeout=6)
+            if r.ok:
+                data = r.json()
+                if data:
+                    nombre = data[0].get("productName", "").strip()
+                    marca = data[0].get("brand", "").strip()
+                    if nombre:
+                        if marca and marca.lower() not in nombre.lower():
+                            return f"{marca} {nombre}"
+                        return nombre
+        except Exception:
+            continue
+
+    # 2. Bases públicas internacionales (respaldo)
     urls = [
         f"https://world.openbeautyfacts.org/api/v0/product/{ean}.json",
         f"https://world.openfoodfacts.org/api/v0/product/{ean}.json",
