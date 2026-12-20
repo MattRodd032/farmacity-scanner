@@ -7,6 +7,11 @@ from urllib.parse import quote
 
 app = FastAPI()
 
+# Códigos de barras físicos distintos que corresponden a otro EAN en farmacity.com
+EAN_ALIASES = {
+    "4006000016719": "4005808555765",  # Nivea Sun Protect & Hydrate FPS 50 x 200 ml
+}
+
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
     "Accept": "application/json",
@@ -128,12 +133,14 @@ def buscar_producto(ean: str):
     ean = re.sub(r"\D", "", ean)
     if not ean:
         raise HTTPException(status_code=400, detail="EAN inválido")
+    ean_original = ean
+    ean = EAN_ALIASES.get(ean, ean)
 
     try:
         # 1. EAN exacto
         data = consultar_vtex(f"fq=alternateIds_Ean:{ean}")
         if data:
-            return formatear_producto(data[0], ean, "ean_exacto")
+            return formatear_producto(data[0], ean_original, "alias_ean" if ean_original != ean else "ean_exacto")
 
         # 2. productReference
         data = consultar_vtex(f"fq=productReference:{ean}")
