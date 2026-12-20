@@ -3,6 +3,7 @@ from fastapi.responses import FileResponse
 import requests
 from datetime import datetime
 import re
+from urllib.parse import quote
 
 app = FastAPI()
 
@@ -16,8 +17,6 @@ PROMO_KEYWORDS = [
     "%", "off", "descuento", "coleccion", "colección", "killer"
 ]
 
-# Editable según las promos bancarias vigentes en tu sucursal
-# Día: 0=Lunes ... 6=Domingo
 PROMOS_BANCARIAS = {
     0: ["Lunes: Ej. Banco Macro / Naranja X (verificar vigencia y rubro)"],
     1: ["Martes: Ej. Banco Galicia / BBVA (verificar vigencia y rubro)"],
@@ -56,34 +55,7 @@ def extraer_cuotas_sin_interes(installments: list) -> list[str]:
         salida.append(f"{banco}: hasta {cuotas} cuotas sin interés de ${valor:,.0f}".replace(",", "."))
     return salida
 
-@app.get("/")
-def home():
-    return FileResponse("index.html")
-
-@app.get("/api/producto/{ean}")
-def buscar_producto(ean: str):
-    ean = re.sub(r"\D", "", ean)
-    if not ean:
-        raise HTTPException(status_code=400, detail="EAN inválido")
-
-    url = f"https://www.farmacity.com/api/catalog_system/pub/products/search?fq=alternateIds_Ean:{ean}"
-    try:
-        r = requests.get(url, headers=HEADERS, timeout=10)
-        r.raise_for_status()
-        data = r.json()
-    except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Error consultando Farmacity: {e}")
-
-    if not data:
-        # Fallback por búsqueda de texto
-        url_ft = f"https://www.farmacity.com/api/catalog_system/pub/products/search?ft={ean}"
-        r = requests.get(url_ft, headers=HEADERS, timeout=10)
-        data = r.json() if r.ok else []
-
-    if not data:
-        return {"encontrado": False, "ean": ean}
-
-    p = data[0]
+def formatear_producto(p: dict, ean_buscado: str, origen: str = "ean_exacto") -> dict:
     item = p.get("items", [{}])[0]
     seller = item.get("sellers", [{}])[0]
     offer = seller.get("commertialOffer", {})
@@ -103,7 +75,9 @@ def buscar_producto(ean: str):
 
     return {
         "encontrado": True,
-        "ean": ean,
+        "ean": item.get("ean") or ean_buscado,
+        "ean_buscado": ean_buscado,
+        "origen_busqueda": origen,
         "nombre": p.get("productName", "Sin nombre"),
         "marca": p.get("brand", ""),
         "categoria": p.get("categories", [""])[0].strip("/"),
@@ -113,8 +87,97 @@ def buscar_producto(ean: str):
         "descuentos": descuentos,
         "promos_clusters": filtrar_clusters(p.get("productClusters", {})),
         "cuotas_sin_interes": extraer_cuotas_sin_interes(offer.get("Installments", [])),
-        "stock_online": offer.get("AvailableQuantity", 0),
-        "disponible_online": offer.get("IsAvailable", False),
         "promos_bancarias_hoy": PROMOS_BANCARIAS.get(hoy, []),
         "url": p.get("link", ""),
     }
+
+def consultar_vtex(query_str: str) -> list:
+    url = f"https://www.farmacity.com/api/catalog_system/pub/products/search?{query_str}"
+    r = requests.get(url, headers=HEADERS, timeout=10)
+    if r.ok:
+        return r.json()
+    return []
+
+def buscar_nombre_externo(ean: str) -> str:
+    urls = [
+        f"https://world.openbeautyfacts.org/api/v0/product/{ean}.json",
+        f"https://world.openfoodfacts.org/api/v0/product/{ean}.json",
+    ]
+    for url in urls:
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=6)
+            if r.ok:
+                j = r.json()
+                if j.get("status") == 1:
+                    prod = j.get("product", {})
+                    nombre = prod.get("product_name_es") or prod.get("product_name") or ""
+                    marca = prod.get("brands", "").split(",")[0].strip()
+                    consulta = f"{marca} {nombre}".strip()
+                    if consulta:
+                        return consulta
+        except Exception:
+            continue
+    return ""
+
+@app.get("/")
+def home():
+    return FileResponse("index.html")
+
+@app.get("/api/producto/{ean}")
+def buscar_producto(ean: str):
+    ean = re.sub(r"\D", "", ean)
+    if not ean:
+        raise HTTPException(status_code=400, detail="EAN inválido")
+
+    try:
+        # 1. EAN exacto
+        data = consultar_vtex(f"fq=alternateIds_Ean:{ean}")
+        if data:
+            return formatear_producto(data[0], ean, "ean_exacto")
+
+        # 2. productReference
+        data = consultar_vtex(f"fq=productReference:{ean}")
+        if data:
+            return formatear_producto(data[0], ean, "product_reference")
+
+        # 3. Texto libre por EAN
+        data = consultar_vtex(f"ft={ean}")
+        if data:
+            return formatear_producto(data[0], ean, "texto_ean")
+
+        # 4. Puente externo (Open Beauty / Food Facts) -> búsqueda por nombre en Farmacity
+        nombre_ext = buscar_nombre_externo(ean)
+        if nombre_ext:
+            data = consultar_vtex(f"ft={quote(nombre_ext)}")
+            if data:
+                res = formatear_producto(data[0], ean, "coincidencia_externa")
+                res["nombre_externo"] = nombre_ext
+                return res
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Error consultando Farmacity: {e}")
+
+    return {"encontrado": False, "ean": ean}
+
+@app.get("/api/buscar/{texto}")
+def buscar_por_texto(texto: str):
+    texto = texto.strip()
+    if len(texto) < 3:
+        raise HTTPException(status_code=400, detail="Escribí al menos 3 caracteres")
+    try:
+        data = consultar_vtex(f"ft={quote(texto)}")
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Error consultando Farmacity: {e}")
+
+    resultados = []
+    for p in data[:8]:
+        item = p.get("items", [{}])[0]
+        seller = item.get("sellers", [{}])[0]
+        offer = seller.get("commertialOffer", {})
+        imgs = item.get("images", [])
+        resultados.append({
+            "ean": item.get("ean") or p.get("productReference", ""),
+            "nombre": p.get("productName", "Sin nombre"),
+            "precio_venta": offer.get("Price", 0),
+            "imagen": imgs[0].get("imageUrl", "") if imgs else "",
+        })
+    return {"resultados": resultados}

@@ -22,8 +22,13 @@
     .precio-venta { font-size: 2.1rem; font-weight: 800; color: #4ade80; margin: 4px 0; line-height: 1.1; }
     .precio-lista { text-decoration: line-through; color: #94a3b8; font-size: 1rem; }
     .badge { display: inline-block; background: #dc2626; color: #fff; padding: 4px 8px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; margin-right: 6px; margin-bottom: 4px; }
+    .warn { background: #78350f; color: #fde68a; border: 1px solid #b45309; padding: 8px 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 10px; }
     .tag { display: inline-block; background: #334155; color: #e2e8f0; padding: 4px 8px; border-radius: 6px; font-size: 0.8rem; margin: 3px 4px 3px 0; }
     .muted { color: #94a3b8; font-size: 0.85rem; }
+    .res-item { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 8px; background: #0f172a; margin-bottom: 8px; cursor: pointer; }
+    .res-item img { width: 48px; height: 48px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px; flex-shrink: 0; }
+    .res-item-info { flex: 1; min-width: 0; }
+    .res-item-price { font-weight: 700; color: #4ade80; }
     ul { padding-left: 18px; margin: 6px 0; }
     li { margin-bottom: 4px; font-size: 0.92rem; }
     @media (max-width: 480px) {
@@ -39,7 +44,7 @@
     <div id="reader"></div>
     <button id="btnScan" onclick="toggleScanner()">Abrir cámara</button>
     <div class="row" style="margin-top: 10px;">
-      <input id="eanInput" type="number" inputmode="numeric" placeholder="Ingresar código EAN manual..." />
+      <input id="eanInput" type="text" placeholder="Código EAN o nombre del producto..." />
       <button onclick="buscarManual()">Buscar</button>
     </div>
   </div>
@@ -84,13 +89,45 @@
     }
 
     function buscarManual() {
-      const ean = document.getElementById("eanInput").value.trim();
-      if (ean) consultarEAN(ean);
+      const q = document.getElementById("eanInput").value.trim();
+      if (!q) return;
+      if (/^\d{8,14}$/.test(q)) {
+        consultarEAN(q);
+      } else {
+        buscarPorTexto(q);
+      }
     }
 
     document.getElementById("eanInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") buscarManual();
     });
+
+    async function buscarPorTexto(texto) {
+      const cont = document.getElementById("resultado");
+      cont.innerHTML = `<div class="card">Buscando <b>${texto}</b>...</div>`;
+      try {
+        const res = await fetch(`/api/buscar/${encodeURIComponent(texto)}`);
+        const d = await res.json();
+        const lista = d.resultados || [];
+        if (!lista.length) {
+          cont.innerHTML = `<div class="card">Sin resultados para <b>${texto}</b>.</div>`;
+          return;
+        }
+        const itemsHtml = lista.map(p => `
+          <div class="res-item" onclick="consultarEAN('${p.ean}')">
+            ${p.imagen ? `<img src="${p.imagen}" alt="" />` : ""}
+            <div class="res-item-info">
+              <div style="font-size: 0.92rem; font-weight: 600;">${p.nombre}</div>
+              <div class="muted">EAN: ${p.ean || "N/D"}</div>
+            </div>
+            <div class="res-item-price">${fmt(p.precio_venta)}</div>
+          </div>
+        `).join("");
+        cont.innerHTML = `<div class="card"><div style="font-weight:700; margin-bottom:8px;">Resultados (${lista.length})</div>${itemsHtml}</div>`;
+      } catch (e) {
+        cont.innerHTML = `<div class="card">Error buscando por texto.</div>`;
+      }
+    }
 
     async function consultarEAN(ean) {
       const cont = document.getElementById("resultado");
@@ -99,8 +136,15 @@
         const res = await fetch(`/api/producto/${ean}`);
         const d = await res.json();
         if (!d.encontrado) {
-          cont.innerHTML = `<div class="card">No se encontró el código <b>${ean}</b> en farmacity.com.</div>`;
+          cont.innerHTML = `<div class="card">No se encontró el código <b>${ean}</b> en farmacity.com. Probá escribiendo el nombre del producto arriba.</div>`;
           return;
+        }
+
+        let avisoHtml = "";
+        if (d.origen_busqueda === "coincidencia_externa") {
+          avisoHtml = `<div class="warn">Coincidencia por nombre externo (<b>${d.nombre_externo || ""}</b>). EAN escaneado: ${d.ean_buscado} · EAN web: ${d.ean}. Verificá que sea el mismo envase.</div>`;
+        } else if (d.origen_busqueda === "product_reference" || d.origen_busqueda === "texto_ean") {
+          avisoHtml = `<div class="warn">Encontrado por referencia alternativa (${d.origen_busqueda}). EAN escaneado: ${d.ean_buscado}.</div>`;
         }
 
         const descHtml = (d.descuentos || []).map(x => `<span class="badge">${x}</span>`).join("");
@@ -111,6 +155,7 @@
 
         cont.innerHTML = `
           <div class="card">
+            ${avisoHtml}
             <div class="prod-header">
               ${d.imagen ? `<div class="prod-img-wrap"><img class="prod" src="${d.imagen}" alt="" /></div>` : ""}
               <div class="prod-info">
