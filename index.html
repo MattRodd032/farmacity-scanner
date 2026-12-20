@@ -12,8 +12,9 @@
     .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
     #reader { width: 100%; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
     .row { display: flex; gap: 8px; }
-    input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; min-width: 0; }
+    input, select { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; min-width: 0; }
     button { padding: 12px 16px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; font-size: 1rem; cursor: pointer; }
+    .btn-promos { width: 100%; background: #059669; margin-top: 8px; padding: 12px; font-size: 0.98rem; }
     #btnScan { width: 100%; font-size: 1.05rem; padding: 14px; }
     .prod-header { display: flex; gap: 14px; align-items: center; }
     .prod-img-wrap { flex-shrink: 0; }
@@ -31,6 +32,15 @@
     .res-item-price { font-weight: 700; color: #4ade80; }
     ul { padding-left: 18px; margin: 6px 0; }
     li { margin-bottom: 4px; font-size: 0.92rem; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; padding: 14px; overflow-y: auto; }
+    .modal-bg.open { display: block; }
+    .modal-card { background: #1e293b; border-radius: 12px; padding: 14px; max-width: 680px; margin: 0 auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .btn-close { background: #475569; padding: 8px 12px; font-size: 0.9rem; }
+    .promo-item { background: #0f172a; border-radius: 8px; padding: 10px; margin-bottom: 8px; border-left: 4px solid #10b981; }
+    .promo-entidad { font-weight: 700; font-size: 0.95rem; color: #f8fafc; }
+    .promo-ben { font-weight: 700; color: #4ade80; margin: 2px 0; font-size: 0.95rem; }
+    .promo-meta { color: #cbd5e1; font-size: 0.84rem; }
     @media (max-width: 480px) {
       .prod-header { flex-direction: column; align-items: center; text-align: center; }
       img.prod { width: 230px; height: 230px; }
@@ -43,6 +53,7 @@
   <div class="card">
     <div id="reader"></div>
     <button id="btnScan" onclick="toggleScanner()">Abrir cámara</button>
+    <button class="btn-promos" onclick="abrirPromos()">Promos bancarias (Hoy)</button>
     <div class="row" style="margin-top: 10px;">
       <input id="eanInput" type="text" placeholder="Código EAN o nombre del producto..." />
       <button onclick="buscarManual()">Buscar</button>
@@ -51,12 +62,77 @@
 
   <div id="resultado"></div>
 
+  <div id="modalPromos" class="modal-bg" onclick="if(event.target.id==='modalPromos') cerrarPromos()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div style="font-weight:700; font-size:1.05rem;">Promos bancarias y billeteras</div>
+        <button class="btn-close" onclick="cerrarPromos()">Cerrar</button>
+      </div>
+      <div class="row" style="margin-bottom: 10px;">
+        <select id="selDia" onchange="cargarPromos()">
+          <option value="">Hoy</option>
+          <option value="0">Lunes</option>
+          <option value="1">Martes</option>
+          <option value="2">Miércoles</option>
+          <option value="3">Jueves</option>
+          <option value="4">Viernes</option>
+          <option value="5">Sábado</option>
+          <option value="6">Domingo</option>
+        </select>
+        <select id="selCanal" onchange="cargarPromos()">
+          <option value="sucursal">Solo Sucursal</option>
+          <option value="todos">Sucursal + Online</option>
+        </select>
+      </div>
+      <div id="listaPromos" class="muted">Cargando...</div>
+    </div>
+  </div>
+
   <script>
     let scanner = null;
     let scanning = false;
+    const DIAS_NOMBRE = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 
     function fmt(n) {
       return "$" + Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 0 });
+    }
+
+    function abrirPromos() {
+      document.getElementById("modalPromos").classList.add("open");
+      cargarPromos();
+    }
+
+    function cerrarPromos() {
+      document.getElementById("modalPromos").classList.remove("open");
+    }
+
+    async function cargarPromos() {
+      const dia = document.getElementById("selDia").value;
+      const canal = document.getElementById("selCanal").value;
+      const cont = document.getElementById("listaPromos");
+      cont.innerHTML = "Cargando promos...";
+      try {
+        const qs = new URLSearchParams({ canal });
+        if (dia !== "") qs.set("dia", dia);
+        const res = await fetch(`/api/promos?${qs.toString()}`);
+        const d = await res.json();
+        const lista = d.promos || [];
+        if (!lista.length) {
+          cont.innerHTML = "<div class='muted'>Sin promos cargadas para este filtro.</div>";
+          return;
+        }
+        const titulo = `${DIAS_NOMBRE[d.dia_consultado]} · ${lista.length} promos`;
+        const html = lista.map(p => `
+          <div class="promo-item">
+            <div class="promo-entidad">${p.entidad} <span class="muted">(${p.canal})</span></div>
+            <div class="promo-ben">${p.beneficio}</div>
+            <div class="promo-meta">${p.condicion || ""}${p.tope ? ` · Tope: ${p.tope}` : ""}</div>
+          </div>
+        `).join("");
+        cont.innerHTML = `<div class="muted" style="margin-bottom:8px;">${titulo}</div>${html}`;
+      } catch (e) {
+        cont.innerHTML = "<div class='muted'>Error cargando promociones.</div>";
+      }
     }
 
     async function toggleScanner() {
@@ -150,7 +226,6 @@
         const descHtml = (d.descuentos || []).map(x => `<span class="badge">${x}</span>`).join("");
         const clustersHtml = (d.promos_clusters || []).map(x => `<span class="tag">${x}</span>`).join("");
         const cuotasHtml = (d.cuotas_sin_interes || []).map(x => `<li>${x}</li>`).join("") || "<li class='muted'>Sin cuotas sin interés informadas</li>";
-        const bancariasHtml = (d.promos_bancarias_hoy || []).map(x => `<li>${x}</li>`).join("");
         const tieneDesc = d.precio_lista > d.precio_venta;
 
         cont.innerHTML = `
@@ -167,6 +242,7 @@
                 <div class="muted">EAN: ${d.ean}</div>
               </div>
             </div>
+            <button class="btn-promos" style="margin-top: 12px;" onclick="abrirPromos()">Ver promos bancarias de hoy</button>
           </div>
 
           <div class="card">
@@ -177,11 +253,6 @@
           <div class="card">
             <div style="font-weight: 700;">Etiquetas / Promos detectadas</div>
             <div style="margin-top: 6px;">${clustersHtml || "<span class='muted'>Ninguna</span>"}</div>
-          </div>
-
-          <div class="card">
-            <div style="font-weight: 700;">Promos bancarias del día (manual)</div>
-            <ul>${bancariasHtml}</ul>
           </div>
         `;
       } catch (e) {

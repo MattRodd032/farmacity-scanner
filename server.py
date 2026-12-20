@@ -1,7 +1,9 @@
+from pathlib import Path
+import json
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 import requests
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import re
 from urllib.parse import quote
 
@@ -210,3 +212,51 @@ def buscar_por_texto(texto: str):
             "imagen": imgs[0].get("imageUrl", "") if imgs else "",
         })
     return {"resultados": resultados}
+
+
+PROMOS_FILE = Path(__file__).parent / "promos.json"
+TZ_AR = timezone(timedelta(hours=-3))
+
+def cargar_promos(dia: int | None = None, solo_sucursal: bool = True) -> list[dict]:
+    if not PROMOS_FILE.exists():
+        return []
+    hoy_dt = datetime.now(TZ_AR)
+    hoy_str = hoy_dt.strftime("%Y-%m-%d")
+    dia_objetivo = hoy_dt.weekday() if dia is None else dia
+    es_hoy = (dia_objetivo == hoy_dt.weekday())
+
+    with open(PROMOS_FILE, "r", encoding="utf-8") as f:
+        todas = json.load(f)
+
+    resultado = []
+    for p in todas:
+        if dia_objetivo not in p.get("dias", []):
+            continue
+        if solo_sucursal and "sucursal" not in p.get("canal", "").lower():
+            continue
+        if es_hoy:
+            if p.get("solo_fecha") and p["solo_fecha"] != hoy_str:
+                continue
+            if p.get("desde") and hoy_str < p["desde"]:
+                continue
+            if p.get("hasta") and hoy_str > p["hasta"]:
+                continue
+        else:
+            if p.get("solo_fecha") or p.get("desde") or p.get("hasta"):
+                if p.get("hasta") and hoy_str > p["hasta"]:
+                    continue
+        resultado.append(p)
+    return resultado
+
+@app.get("/api/promos")
+def obtener_promos(dia: int | None = None, canal: str = "sucursal"):
+    hoy_dt = datetime.now(TZ_AR)
+    dia_objetivo = hoy_dt.weekday() if dia is None else dia
+    solo_sucursal = (canal.lower() == "sucursal")
+    return {
+        "dia_actual": hoy_dt.weekday(),
+        "dia_consultado": dia_objetivo,
+        "fecha": hoy_dt.strftime("%Y-%m-%d"),
+        "canal": "sucursal" if solo_sucursal else "todos",
+        "promos": cargar_promos(dia_objetivo, solo_sucursal),
+    }
