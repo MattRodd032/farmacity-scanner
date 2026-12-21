@@ -260,3 +260,8 @@ def obtener_promos(dia: int | None = None, canal: str = "sucursal"):
         "canal": "sucursal" if solo_sucursal else "todos",
         "promos": cargar_promos(dia_objetivo, solo_sucursal),
     }
+
+@app.get("/ping")
+@app.head("/ping")
+def ping():
+    return {"ok": True}
