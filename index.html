@@ -7,7 +7,7 @@
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; max-width: 720px; margin-inline: auto; }
+    body { margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; max-width: 760px; margin-inline: auto; }
     h1 { font-size: 1.25rem; margin: 0 0 12px; text-align: center; }
     .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
     #reader { width: 100%; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
@@ -32,15 +32,50 @@
     .res-item-price { font-weight: 700; color: #4ade80; }
     ul { padding-left: 18px; margin: 6px 0; }
     li { margin-bottom: 4px; font-size: 0.92rem; }
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; padding: 14px; overflow-y: auto; }
+
+    /* Modal estilo afiche / grilla */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 50; padding: 10px; overflow-y: auto; }
     .modal-bg.open { display: block; }
-    .modal-card { background: #1e293b; border-radius: 12px; padding: 14px; max-width: 680px; margin: 0 auto; }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .btn-close { background: #475569; padding: 8px 12px; font-size: 0.9rem; }
-    .promo-item { background: #0f172a; border-radius: 8px; padding: 10px; margin-bottom: 8px; border-left: 4px solid #10b981; }
-    .promo-entidad { font-weight: 700; font-size: 0.95rem; color: #f8fafc; }
-    .promo-ben { font-weight: 700; color: #4ade80; margin: 2px 0; font-size: 0.95rem; }
-    .promo-meta { color: #cbd5e1; font-size: 0.84rem; }
+    .poster { background: #f2f1ec; color: #2b2f33; border-radius: 14px; padding: 16px; max-width: 780px; margin: 0 auto; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+    .poster-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .poster-title { font-size: 1.2rem; font-weight: 900; color: #8c2d23; letter-spacing: 0.3px; text-transform: uppercase; line-height: 1.1; }
+    .poster-sub { font-size: 0.78rem; font-weight: 700; color: #526820; letter-spacing: 1px; text-transform: uppercase; }
+    .btn-close { background: #2b2f33; color: #fff; padding: 8px 14px; font-size: 0.9rem; border-radius: 8px; }
+    .poster-filters { display: flex; gap: 8px; margin-bottom: 14px; }
+    .poster-filters select { background: #fff; color: #1e293b; border: 1px solid #cbd5e1; font-weight: 600; padding: 9px 10px; font-size: 0.92rem; }
+
+    .sec-ribbon { display: inline-block; padding: 5px 14px; border-radius: 4px; color: #fff; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.8px; text-transform: uppercase; margin: 10px 0 8px; }
+    .sec-green { background: #5a7a1a; }
+    .sec-red { background: #a82c4b; }
+
+    .grid-daily { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .grid-promos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .pcard { background: #e8e9e4; border-radius: 8px; padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #d5d7cf; }
+    .pcard-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+    .brand-pill { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 0.82rem; padding: 3px 8px; border-radius: 5px; letter-spacing: -0.2px; }
+    .day-pill { background: #8c2d3f; color: #fff; font-size: 0.68rem; font-weight: 800; padding: 3px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .day-pill.online { background: #334155; }
+
+    .pcard-main { display: flex; align-items: center; gap: 10px; margin: 4px 0 6px; }
+    .big-stat { display: flex; align-items: center; gap: 4px; }
+    .big-num { font-size: 2.3rem; font-weight: 900; line-height: 0.95; color: #3a3f42; letter-spacing: -1.5px; }
+    .big-unit { display: flex; flex-direction: column; justify-content: center; font-size: 0.64rem; font-weight: 900; line-height: 1.05; color: #3a3f42; text-transform: uppercase; }
+    .big-unit .pct-sym { font-size: 1.05rem; line-height: 0.9; }
+    .stat-kicker { font-size: 0.58rem; font-weight: 800; color: #52585c; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px; }
+    .stat-div { width: 2px; align-self: stretch; background: #a3a7a0; min-height: 36px; border-radius: 2px; }
+
+    .pcard-daily .big-num { font-size: 1.9rem; }
+    .pcard-daily .brand-pill { font-size: 0.74rem; padding: 2px 6px; }
+    .pcard-text { font-size: 0.9rem; font-weight: 800; color: #2b2f33; margin: 4px 0; line-height: 1.15; }
+    .pcard-cond { font-size: 0.72rem; color: #4b5563; line-height: 1.25; }
+    .poster-empty { text-align: center; padding: 20px; color: #4b5563; font-weight: 600; }
+
+    @media (max-width: 560px) {
+      .grid-daily { grid-template-columns: repeat(2, 1fr); }
+      .grid-promos { grid-template-columns: 1fr; }
+      .big-num { font-size: 2.1rem; }
+    }
     @media (max-width: 480px) {
       .prod-header { flex-direction: column; align-items: center; text-align: center; }
       img.prod { width: 230px; height: 230px; }
@@ -63,12 +98,15 @@
   <div id="resultado"></div>
 
   <div id="modalPromos" class="modal-bg" onclick="if(event.target.id==='modalPromos') cerrarPromos()">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div style="font-weight:700; font-size:1.05rem;">Promos bancarias y billeteras</div>
+    <div class="poster">
+      <div class="poster-top">
+        <div>
+          <div class="poster-sub">Farmacity Salta</div>
+          <div class="poster-title" id="posterTitulo">Promos Bancarias</div>
+        </div>
         <button class="btn-close" onclick="cerrarPromos()">Cerrar</button>
       </div>
-      <div class="row" style="margin-bottom: 10px;">
+      <div class="poster-filters">
         <select id="selDia" onchange="cargarPromos()">
           <option value="">Hoy</option>
           <option value="0">Lunes</option>
@@ -84,7 +122,7 @@
           <option value="todos">Sucursal + Online</option>
         </select>
       </div>
-      <div id="listaPromos" class="muted">Cargando...</div>
+      <div id="listaPromos" class="poster-empty">Cargando...</div>
     </div>
   </div>
 
@@ -92,9 +130,123 @@
     let scanner = null;
     let scanning = false;
     const DIAS_NOMBRE = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+    const DIAS_CORTO = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"];
+
+    const BRAND_STYLES = {
+      "Banco Galicia": { bg: "#ff5c00", color: "#fff" },
+      "Tarjeta Naranja": { bg: "#ff6a00", color: "#fff" },
+      "Banco Macro": { bg: "#003d7c", color: "#fff" },
+      "Banco Santander": { bg: "#ec0000", color: "#fff" },
+      "Mercado Pago": { bg: "#009ee3", color: "#fff" },
+      "American Express": { bg: "#006fcf", color: "#fff" },
+      "Banco Nación": { bg: "#0070ba", color: "#fff" },
+      "BBVA": { bg: "#004481", color: "#fff" },
+      "Banco ICBC": { bg: "#c7000b", color: "#fff" },
+      "Banco Comafi": { bg: "#00529b", color: "#fff" },
+      "Banco Hipotecario": { bg: "#e85e00", color: "#fff" },
+      "Brubank": { bg: "#6c2bd9", color: "#fff" },
+      "Banco Patagonia": { bg: "#003a70", color: "#fff" },
+      "Banco Provincia": { bg: "#009639", color: "#fff" },
+      "Banco de Córdoba": { bg: "#00529b", color: "#fff" },
+      "Banco Columbia": { bg: "#005eb8", color: "#fff" },
+      "Banco Coinag": { bg: "#1b5e20", color: "#fff" },
+      "Banco del Sol": { bg: "#f59e0b", color: "#1e293b" },
+      "Banco Entre Ríos": { bg: "#00573d", color: "#fff" },
+      "Banco Santa Fe": { bg: "#00573d", color: "#fff" },
+      "Banco San Juan": { bg: "#00573d", color: "#fff" },
+      "Banco Santa Cruz": { bg: "#00573d", color: "#fff" },
+      "Banco de La Pampa": { bg: "#0f766e", color: "#fff" }
+    };
 
     function fmt(n) {
       return "$" + Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 0 });
+    }
+
+    function estiloMarca(entidad) {
+      const s = BRAND_STYLES[entidad] || { bg: "#334155", color: "#fff" };
+      return `background:${s.bg};color:${s.color};`;
+    }
+
+    function etiquetaDias(p) {
+      if (p.solo_fecha) {
+        const [, m, d] = p.solo_fecha.split("-");
+        return `${d}/${m}`;
+      }
+      if (p.desde && p.hasta) {
+        const [, m1, d1] = p.desde.split("-");
+        const [, m2, d2] = p.hasta.split("-");
+        return `${d1}/${m1} AL ${d2}/${m2}`;
+      }
+      const dias = p.dias || [];
+      if (dias.length === 7) return "TODOS LOS DÍAS";
+      return dias.map(i => DIAS_CORTO[i]).join(" · ");
+    }
+
+    function parseBeneficio(texto) {
+      const t = texto || "";
+      const pctMatch = t.match(/(\d+)\s*%/);
+      const hastaPct = /hasta\s+\d+\s*%/i.test(t);
+      const cuotasMatch = t.match(/(?:hasta\s+|s[oó]lo\s+)?(\d+(?:\s*y\s*\d+)?)\s*(?:cuotas\s*sin\s*inter[eé]s|CSI)/i);
+      const hastaCuotas = /hasta\s+\d+\s*(?:cuotas|CSI)/i.test(t);
+      const soloCuotas = /s[oó]lo\s+\d+(?:\s*y\s*\d+)?\s*(?:cuotas|CSI)/i.test(t);
+      return {
+        pct: pctMatch ? pctMatch[1] : null,
+        pctKicker: hastaPct ? "HASTA" : "",
+        cuotas: cuotasMatch ? cuotasMatch[1].replace(/\s+/g, "") : null,
+        cuotasKicker: hastaCuotas ? "HASTA" : (soloCuotas ? "SOLO" : ""),
+        esReintegro: /reintegro/i.test(t) && !pctMatch
+      };
+    }
+
+    function renderCard(p, compacta) {
+      const info = parseBeneficio(p.beneficio);
+      const esSoloOnline = p.canal && !p.canal.toLowerCase().includes("sucursal");
+      const badgeDia = esSoloOnline
+        ? `<span class="day-pill online">ONLINE · ${etiquetaDias(p)}</span>`
+        : `<span class="day-pill">${etiquetaDias(p)}</span>`;
+
+      let cuerpo = "";
+      if (info.pct || info.cuotas) {
+        const bloquePct = info.pct ? `
+          <div>
+            ${info.pctKicker ? `<div class="stat-kicker">${info.pctKicker}</div>` : `<div class="stat-kicker">&nbsp;</div>`}
+            <div class="big-stat">
+              <div class="big-num">${info.pct}</div>
+              <div class="big-unit"><span class="pct-sym">%</span><span>OFF</span></div>
+            </div>
+          </div>` : "";
+        const bloqueCuotas = info.cuotas ? `
+          <div>
+            ${info.cuotasKicker ? `<div class="stat-kicker">${info.cuotasKicker}</div>` : `<div class="stat-kicker">&nbsp;</div>`}
+            <div class="big-stat">
+              <div class="big-num">${info.cuotas}</div>
+              <div class="big-unit"><span>CUOTAS</span><span>SIN</span><span>INTERÉS</span></div>
+            </div>
+          </div>` : "";
+        const divisor = (info.pct && info.cuotas) ? `<div class="stat-div"></div>` : "";
+        cuerpo = `<div class="pcard-main">${bloquePct}${divisor}${bloqueCuotas}</div>`;
+      } else {
+        cuerpo = `<div class="pcard-text">${p.beneficio}</div>`;
+      }
+
+      const detalleExtra = [];
+      if (p.condicion) detalleExtra.push(p.condicion);
+      if (p.tope) detalleExtra.push(`Tope: ${p.tope}`);
+      if (!esSoloOnline && p.canal) detalleExtra.push(p.canal);
+      if (/especial|jubilados|bruplus|ultraplus|sorpresa|renta alta|cartera gral|navidad/i.test(p.beneficio)) {
+        detalleExtra.unshift(p.beneficio);
+      }
+
+      return `
+        <div class="pcard ${compacta ? "pcard-daily" : ""}">
+          <div class="pcard-top">
+            <span class="brand-pill" style="${estiloMarca(p.entidad)}">${p.entidad}</span>
+            ${compacta ? (esSoloOnline ? `<span class="day-pill online">ONLINE</span>` : "") : badgeDia}
+          </div>
+          ${cuerpo}
+          <div class="pcard-cond">${detalleExtra.join(" · ")}</div>
+        </div>
+      `;
     }
 
     function abrirPromos() {
@@ -110,28 +262,43 @@
       const dia = document.getElementById("selDia").value;
       const canal = document.getElementById("selCanal").value;
       const cont = document.getElementById("listaPromos");
-      cont.innerHTML = "Cargando promos...";
+      cont.innerHTML = "<div class='poster-empty'>Cargando promos...</div>";
       try {
         const qs = new URLSearchParams({ canal });
         if (dia !== "") qs.set("dia", dia);
         const res = await fetch(`/api/promos?${qs.toString()}`);
         const d = await res.json();
         const lista = d.promos || [];
+        document.getElementById("posterTitulo").textContent = `Promos ${DIAS_NOMBRE[d.dia_consultado]} (${lista.length})`;
         if (!lista.length) {
-          cont.innerHTML = "<div class='muted'>Sin promos cargadas para este filtro.</div>";
+          cont.innerHTML = "<div class='poster-empty'>Sin promos cargadas para este filtro.</div>";
           return;
         }
-        const titulo = `${DIAS_NOMBRE[d.dia_consultado]} · ${lista.length} promos`;
-        const html = lista.map(p => `
-          <div class="promo-item">
-            <div class="promo-entidad">${p.entidad} <span class="muted">(${p.canal})</span></div>
-            <div class="promo-ben">${p.beneficio}</div>
-            <div class="promo-meta">${p.condicion || ""}${p.tope ? ` · Tope: ${p.tope}` : ""}</div>
-          </div>
-        `).join("");
-        cont.innerHTML = `<div class="muted" style="margin-bottom:8px;">${titulo}</div>${html}`;
+
+        const diarios = [];
+        const destacados = [];
+        for (const p of lista) {
+          const info = parseBeneficio(p.beneficio);
+          const esTodosLosDias = (p.dias || []).length === 7 && !p.solo_fecha && !p.desde;
+          if (esTodosLosDias && !info.pct && !info.esReintegro) {
+            diarios.push(p);
+          } else {
+            destacados.push(p);
+          }
+        }
+
+        let html = "";
+        if (diarios.length) {
+          html += `<div class="sec-ribbon sec-green">Todos los días</div>`;
+          html += `<div class="grid-daily">${diarios.map(p => renderCard(p, true)).join("")}</div>`;
+        }
+        if (destacados.length) {
+          html += `<div class="sec-ribbon sec-red">Descuentos y promos</div>`;
+          html += `<div class="grid-promos">${destacados.map(p => renderCard(p, false)).join("")}</div>`;
+        }
+        cont.innerHTML = html;
       } catch (e) {
-        cont.innerHTML = "<div class='muted'>Error cargando promociones.</div>";
+        cont.innerHTML = "<div class='poster-empty'>Error cargando promociones.</div>";
       }
     }
 
