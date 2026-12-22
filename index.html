@@ -347,30 +347,87 @@
       if (e.key === "Enter") buscarManual();
     });
 
-    async function buscarPorTexto(texto) {
+    let busquedaActual = "";
+    let busquedaOffset = 0;
+    let busquedaTotal = 0;
+
+    function renderItemBusqueda(p) {
+      const tieneDesc = p.precio_lista > p.precio_venta;
+      const precioReg = tieneDesc ? p.precio_lista : p.precio_venta;
+      const badges = (p.descuentos || []).map(x => `<span class="badge" style="font-size:0.72rem; padding:2px 6px; margin:2px 4px 0 0;">${x}</span>`).join("");
+      const tags = (p.promos_clusters || []).map(x => `<span class="tag" style="font-size:0.72rem; padding:2px 6px; margin:2px 4px 0 0;">${x}</span>`).join("");
+      const etiquetas = (badges || tags) ? `<div style="margin-top:4px; display:flex; flex-wrap:wrap; align-items:center;">${badges}${tags}</div>` : "";
+      const lineaDesc = tieneDesc ? `<div style="font-size:0.8rem; color:#cbd5e1; margin-top:2px;">Con descuento: <b>${fmt(p.precio_venta)}</b></div>` : "";
+
+      return `
+        <div class="res-item" onclick="consultarEAN('${p.ean}')" style="align-items:flex-start;">
+          ${p.imagen ? `<img src="${p.imagen}" alt="" />` : ""}
+          <div class="res-item-info">
+            <div style="font-size: 0.92rem; font-weight: 600;">${p.nombre}</div>
+            <div class="muted">EAN: ${p.ean || "N/D"}</div>
+            ${lineaDesc}
+            ${etiquetas}
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div class="res-item-price">${fmt(precioReg)}</div>
+            <div class="muted" style="font-size:0.7rem;">Regular</div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function buscarPorTexto(texto, cargarMas = false) {
       const cont = document.getElementById("resultado");
-      cont.innerHTML = `<div class="card">Buscando <b>${texto}</b>...</div>`;
+      if (!cargarMas) {
+        busquedaActual = texto;
+        busquedaOffset = 0;
+        busquedaTotal = 0;
+        cont.innerHTML = `<div class="card">Buscando <b>${texto}</b>...</div>`;
+      } else {
+        const btn = document.getElementById("btnCargarMas");
+        if (btn) { btn.disabled = true; btn.textContent = "Cargando más..."; }
+      }
+
       try {
-        const res = await fetch(`/api/buscar/${encodeURIComponent(texto)}`);
+        const res = await fetch(`/api/buscar/${encodeURIComponent(busquedaActual)}?offset=${busquedaOffset}&limit=50`);
         const d = await res.json();
         const lista = d.resultados || [];
-        if (!lista.length) {
-          cont.innerHTML = `<div class="card">Sin resultados para <b>${texto}</b>.</div>`;
+
+        if (!cargarMas && !lista.length) {
+          cont.innerHTML = `<div class="card">Sin resultados para <b>${busquedaActual}</b>.</div>`;
           return;
         }
-        const itemsHtml = lista.map(p => `
-          <div class="res-item" onclick="consultarEAN('${p.ean}')">
-            ${p.imagen ? `<img src="${p.imagen}" alt="" />` : ""}
-            <div class="res-item-info">
-              <div style="font-size: 0.92rem; font-weight: 600;">${p.nombre}</div>
-              <div class="muted">EAN: ${p.ean || "N/D"}</div>
+
+        busquedaOffset += lista.length;
+        busquedaTotal += lista.length;
+        const itemsHtml = lista.map(renderItemBusqueda).join("");
+
+        if (!cargarMas) {
+          cont.innerHTML = `
+            <div class="card">
+              <div id="tituloResultados" style="font-weight:700; margin-bottom:8px;">Resultados mostrados: ${busquedaTotal}</div>
+              <div id="listaResultados">${itemsHtml}</div>
+              <div id="zonaPaginacion" style="margin-top:10px;"></div>
             </div>
-            <div class="res-item-price">${fmt(p.precio_venta)}</div>
-          </div>
-        `).join("");
-        cont.innerHTML = `<div class="card"><div style="font-weight:700; margin-bottom:8px;">Resultados (${lista.length})</div>${itemsHtml}</div>`;
+          `;
+        } else {
+          document.getElementById("tituloResultados").textContent = `Resultados mostrados: ${busquedaTotal}`;
+          document.getElementById("listaResultados").insertAdjacentHTML("beforeend", itemsHtml);
+        }
+
+        const zonaPag = document.getElementById("zonaPaginacion");
+        if (d.hay_mas) {
+          zonaPag.innerHTML = `<button id="btnCargarMas" style="width:100%; background:#334155;" onclick="buscarPorTexto('${busquedaActual.replace(/'/g, "\'")}', true)">Cargar más resultados</button>`;
+        } else {
+          zonaPag.innerHTML = `<div class="muted" style="text-align:center;">No hay más resultados para esta búsqueda.</div>`;
+        }
       } catch (e) {
-        cont.innerHTML = `<div class="card">Error buscando por texto.</div>`;
+        if (!cargarMas) {
+          cont.innerHTML = `<div class="card">Error buscando por texto.</div>`;
+        } else {
+          const btn = document.getElementById("btnCargarMas");
+          if (btn) { btn.disabled = false; btn.textContent = "Reintentar cargar más"; }
+        }
       }
     }
 
@@ -405,8 +462,7 @@
               <div class="prod-info">
                 <div class="muted">${d.marca} · ${d.categoria}</div>
                 <div style="font-weight: 700; font-size: 1.1rem; margin-top: 4px;">${d.nombre}</div>
-                <div class="precio-venta" style="margin-top: 8px;">${fmt(tieneDesc ? d.precio_lista : d.precio_venta)}</div>
-                <div style="font-size: 1.05rem; font-weight: 700; color: #f8fafc; margin-bottom: 6px;">Precio regular</div>
+                <div class="precio-venta" style="margin-top: 8px; font-size: 1.6rem;">Precio regular: ${fmt(tieneDesc ? d.precio_lista : d.precio_venta)}</div>
                 ${tieneDesc ? `<div style="font-size: 0.98rem; color: #e2e8f0; margin-bottom: 6px;">Con descuento: <b>${fmt(d.precio_venta)}</b></div>` : ""}
                 <div style="margin-top: 4px;">${descHtml}</div>
                 <div class="muted">EAN: ${d.ean}</div>

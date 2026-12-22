@@ -190,12 +190,15 @@ def buscar_producto(ean: str):
     return {"encontrado": False, "ean": ean}
 
 @app.get("/api/buscar/{texto}")
-def buscar_por_texto(texto: str):
+def buscar_por_texto(texto: str, offset: int = 0, limit: int = 50):
     texto = texto.strip()
     if len(texto) < 3:
         raise HTTPException(status_code=400, detail="Escribí al menos 3 caracteres")
+    offset = max(0, offset)
+    limit = max(1, min(limit, 50))
+    to_idx = offset + limit - 1
     try:
-        data = consultar_vtex(f"ft={quote(texto)}&_from=0&_to=49")
+        data = consultar_vtex(f"ft={quote(texto)}&_from={offset}&_to={to_idx}")
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Error consultando Farmacity: {e}")
 
@@ -205,13 +208,27 @@ def buscar_por_texto(texto: str):
         seller = item.get("sellers", [{}])[0]
         offer = seller.get("commertialOffer", {})
         imgs = item.get("images", [])
+        descuentos_raw = offer.get("DiscountHighLight", [])
+        descuentos = [
+            limpiar_descuento(d.get("<Name>k__BackingField", ""))
+            for d in descuentos_raw
+            if d.get("<Name>k__BackingField")
+        ]
         resultados.append({
             "ean": item.get("ean") or p.get("productReference", ""),
             "nombre": p.get("productName", "Sin nombre"),
+            "precio_lista": offer.get("ListPrice", 0),
             "precio_venta": offer.get("Price", 0),
+            "descuentos": descuentos,
+            "promos_clusters": filtrar_clusters(p.get("productClusters", {})),
             "imagen": imgs[0].get("imageUrl", "") if imgs else "",
         })
-    return {"resultados": resultados}
+    return {
+        "offset": offset,
+        "limit": limit,
+        "hay_mas": len(data) == limit,
+        "resultados": resultados,
+    }
 
 
 PROMOS_FILE = Path(__file__).parent / "promos.json"
