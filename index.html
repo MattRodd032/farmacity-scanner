@@ -406,7 +406,7 @@
                 <div class="muted">${d.marca} · ${d.categoria}</div>
                 <div style="font-weight: 700; font-size: 1.1rem; margin-top: 4px;">${d.nombre}</div>
                 <div class="precio-venta" style="margin-top: 8px;">${fmt(tieneDesc ? d.precio_lista : d.precio_venta)}</div>
-                <div class="muted" style="font-size: 0.78rem; margin-bottom: 4px;">Precio regular</div>
+                <div style="font-size: 1.05rem; font-weight: 700; color: #f8fafc; margin-bottom: 6px;">Precio regular</div>
                 ${tieneDesc ? `<div style="font-size: 0.98rem; color: #e2e8f0; margin-bottom: 6px;">Con descuento: <b>${fmt(d.precio_venta)}</b></div>` : ""}
                 <div style="margin-top: 4px;">${descHtml}</div>
                 <div class="muted">EAN: ${d.ean}</div>

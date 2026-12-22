@@ -195,12 +195,12 @@ def buscar_por_texto(texto: str):
     if len(texto) < 3:
         raise HTTPException(status_code=400, detail="Escribí al menos 3 caracteres")
     try:
-        data = consultar_vtex(f"ft={quote(texto)}")
+        data = consultar_vtex(f"ft={quote(texto)}&_from=0&_to=49")
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Error consultando Farmacity: {e}")
 
     resultados = []
-    for p in data[:8]:
+    for p in data:
         item = p.get("items", [{}])[0]
         seller = item.get("sellers", [{}])[0]
         offer = seller.get("commertialOffer", {})
