@@ -354,10 +354,10 @@
     function renderItemBusqueda(p) {
       const tieneDesc = p.precio_lista > p.precio_venta;
       const precioReg = tieneDesc ? p.precio_lista : p.precio_venta;
-      const badges = (p.descuentos || []).map(x => `<span class="badge" style="font-size:0.72rem; padding:2px 6px; margin:2px 4px 0 0;">${x}</span>`).join("");
+      const badges = (p.descuentos || []).map(x => `<span class="badge" style="font-size:0.72rem; padding:2px 6px; margin:0 4px 0 0;">${x}</span>`).join("");
       const tags = (p.promos_clusters || []).map(x => `<span class="tag" style="font-size:0.72rem; padding:2px 6px; margin:2px 4px 0 0;">${x}</span>`).join("");
-      const etiquetas = (badges || tags) ? `<div style="margin-top:4px; display:flex; flex-wrap:wrap; align-items:center;">${badges}${tags}</div>` : "";
-      const lineaDesc = tieneDesc ? `<div style="font-size:0.8rem; color:#cbd5e1; margin-top:2px;">Con descuento: <b>${fmt(p.precio_venta)}</b></div>` : "";
+      const etiquetas = tags ? `<div style="margin-top:4px; display:flex; flex-wrap:wrap; align-items:center;">${tags}</div>` : "";
+      const lineaDesc = (tieneDesc || badges) ? `<div style="font-size:0.82rem; color:#cbd5e1; margin-top:4px; display:flex; flex-wrap:wrap; align-items:center; gap:4px;"><span>Con descuento:</span>${badges}${tieneDesc ? `<b>${fmt(p.precio_venta)}</b>` : ""}</div>` : "";
 
       return `
         <div class="res-item" onclick="consultarEAN('${p.ean}')" style="align-items:flex-start;">
