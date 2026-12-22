@@ -103,6 +103,7 @@
         <div>
           <div class="poster-sub">Farmacity Salta</div>
           <div class="poster-title" id="posterTitulo">Promos Bancarias</div>
+          <div id="posterCount" style="font-size:0.72rem; color:#64748b; font-weight:600; margin-top:2px;"></div>
         </div>
         <button class="btn-close" onclick="cerrarPromos()">Cerrar</button>
       </div>
@@ -269,7 +270,8 @@
         const res = await fetch(`/api/promos?${qs.toString()}`);
         const d = await res.json();
         const lista = d.promos || [];
-        document.getElementById("posterTitulo").textContent = `Promos ${DIAS_NOMBRE[d.dia_consultado]} (${lista.length})`;
+        document.getElementById("posterTitulo").textContent = `Promos ${DIAS_NOMBRE[d.dia_consultado]}`;
+        document.getElementById("posterCount").textContent = `Cantidad de promociones: ${lista.length}`;
         if (!lista.length) {
           cont.innerHTML = "<div class='poster-empty'>Sin promos cargadas para este filtro.</div>";
           return;
@@ -403,9 +405,10 @@
               <div class="prod-info">
                 <div class="muted">${d.marca} · ${d.categoria}</div>
                 <div style="font-weight: 700; font-size: 1.1rem; margin-top: 4px;">${d.nombre}</div>
-                <div style="margin-top: 8px;">${descHtml}</div>
-                ${tieneDesc ? `<div class="precio-lista">${fmt(d.precio_lista)}</div>` : ""}
-                <div class="precio-venta">${fmt(d.precio_venta)}</div>
+                <div class="precio-venta" style="margin-top: 8px;">${fmt(tieneDesc ? d.precio_lista : d.precio_venta)}</div>
+                <div class="muted" style="font-size: 0.78rem; margin-bottom: 4px;">Precio regular</div>
+                ${tieneDesc ? `<div style="font-size: 0.98rem; color: #e2e8f0; margin-bottom: 6px;">Con descuento: <b>${fmt(d.precio_venta)}</b></div>` : ""}
+                <div style="margin-top: 4px;">${descHtml}</div>
                 <div class="muted">EAN: ${d.ean}</div>
               </div>
             </div>
