@@ -290,13 +290,13 @@
         }
 
         let html = "";
-        if (diarios.length) {
-          html += `<div class="sec-ribbon sec-green">Todos los días</div>`;
-          html += `<div class="grid-daily">${diarios.map(p => renderCard(p, true)).join("")}</div>`;
-        }
         if (destacados.length) {
           html += `<div class="sec-ribbon sec-red">Descuentos y promos</div>`;
           html += `<div class="grid-promos">${destacados.map(p => renderCard(p, false)).join("")}</div>`;
+        }
+        if (diarios.length) {
+          html += `<div class="sec-ribbon sec-green">Todos los días</div>`;
+          html += `<div class="grid-daily">${diarios.map(p => renderCard(p, true)).join("")}</div>`;
         }
         cont.innerHTML = html;
       } catch (e) {
@@ -472,8 +472,8 @@
           </div>
 
           <div class="card">
-            <div style="font-weight: 700;">Cuotas sin interés (web)</div>
-            <ul>${cuotasHtml}</ul>
+            <div style="font-weight: 700;" id="tituloPromosHoyProd">Promos bancarias de hoy (Sucursal)</div>
+            <ul id="listaPromosHoyProd"><li class="muted">Cargando promos de hoy...</li></ul>
           </div>
 
           <div class="card">
@@ -481,10 +481,42 @@
             <div style="margin-top: 6px;">${clustersHtml || "<span class='muted'>Ninguna</span>"}</div>
           </div>
         `;
+        cargarPromosHoyEnProducto();
       } catch (e) {
         cont.innerHTML = `<div class="card">Error consultando el servidor.</div>`;
       }
     }
+    async function cargarPromosHoyEnProducto() {
+      const tituloEl = document.getElementById("tituloPromosHoyProd");
+      const listaEl = document.getElementById("listaPromosHoyProd");
+      if (!listaEl) return;
+      try {
+        const res = await fetch("/api/promos?canal=sucursal");
+        const d = await res.json();
+        const diaNombre = DIAS_NOMBRE[d.dia_consultado] || "hoy";
+        if (tituloEl) tituloEl.textContent = `Promos bancarias de hoy — ${diaNombre} (Sucursal)`;
+
+        const promosDia = (d.promos || []).filter(p => {
+          const dias = p.dias || [];
+          return !(dias.length === 7 && !p.solo_fecha && !p.desde);
+        });
+
+        if (!promosDia.length) {
+          listaEl.innerHTML = "<li class='muted'>Sin promos especiales para hoy en sucursal.</li>";
+          return;
+        }
+
+        listaEl.innerHTML = promosDia.map(p => {
+          const partes = [`<b>${p.entidad}:</b> ${p.beneficio}`];
+          if (p.condicion) partes.push(p.condicion);
+          if (p.tope) partes.push(`Tope: ${p.tope}`);
+          return `<li>${partes.join(" · ")}</li>`;
+        }).join("");
+      } catch (e) {
+        listaEl.innerHTML = "<li class='muted'>Error cargando promos bancarias de hoy.</li>";
+      }
+    }
+
   </script>
 </body>
 </html>

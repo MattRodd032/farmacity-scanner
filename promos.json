@@ -1,77 +1,723 @@
 [
-  { "entidad": "American Express", "dias": [0,1,2,3,4,5,6], "beneficio": "3 cuotas sin interés", "condicion": "Tarjetas Amex Propietarias", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "American Express", "dias": [0,1,2,3,4,5,6], "beneficio": "6 cuotas sin interés", "condicion": "Tarjetas Amex Propietarias", "tope": "", "canal": "Sucursal" },
-  { "entidad": "American Express", "dias": [0,1,2,3,4,5,6], "beneficio": "Reintegro $30.000 + hasta 3 CSI", "condicion": "The Platinum Card, acumulando $150.000/mes", "tope": "$30.000/mes", "canal": "Sucursal y Online", "hasta": "2026-12-31" },
-
-  { "entidad": "Tarjeta Naranja", "dias": [0,1,2,3,4,5,6], "beneficio": "Hasta 3 cuotas sin interés (Plan Z)", "condicion": "Crédito", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Tarjeta Naranja", "dias": [0,1,2,3,4,5,6], "beneficio": "Solo 6 CSI (Especial NOA/Salta)", "condicion": "Crédito", "tope": "", "canal": "Sucursal" },
-  { "entidad": "Tarjeta Naranja", "dias": [0], "beneficio": "10% desc. y solo 3 CSI (Especial NOA/Salta)", "condicion": "Crédito", "tope": "", "canal": "Sucursal", "solo_fecha": "2026-12-21" },
-  { "entidad": "Tarjeta Naranja", "dias": [2], "beneficio": "30% desc. y 3 CSI (Plan Z)", "condicion": "Crédito", "tope": "$15.000/mes", "canal": "Online" },
-
-  { "entidad": "Banco Galicia", "dias": [0,1,2,3,4,5,6], "beneficio": "Solo 3 cuotas sin interés", "condicion": "Visa, MC y Amex", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Banco Galicia", "dias": [3], "beneficio": "25% de ahorro", "condicion": "MODO con Débito Visa", "tope": "$15.000/mes", "canal": "Sucursal" },
-  { "entidad": "Banco Galicia", "dias": [1,2], "beneficio": "Navidad: 25% desc. y hasta 3 CSI", "condicion": "MODO con Crédito/Débito Visa, MC, Amex", "tope": "$30.000/evento", "canal": "Sucursal y Online", "desde": "2026-12-22", "hasta": "2026-12-23" },
-  { "entidad": "Banco Galicia", "dias": [1,2], "beneficio": "Navidad: 20% desc. y hasta 3 CSI", "condicion": "MODO con Crédito/Débito Visa, MC, Amex", "tope": "$20.000/evento", "canal": "Sucursal y Online", "desde": "2026-12-22", "hasta": "2026-12-23" },
-
-  { "entidad": "Banco Nación", "dias": [0], "beneficio": "Jubilados: 10% desc. y hasta 3 CSI", "condicion": "MODO crédito Visa/MC o débito BIN 551792", "tope": "$10.000/mes", "canal": "Sucursal y Online" },
-  { "entidad": "Banco Nación", "dias": [1,2,3,4], "beneficio": "Solo 3 cuotas sin interés", "condicion": "Crédito MasterCard", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Banco Nación", "dias": [5], "beneficio": "20% desc. y solo 6 CSI", "condicion": "Desde $60.000, MODO crédito MasterCard", "tope": "$20.000/mes", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco Comafi", "dias": [0,1,2,3,4,5,6], "beneficio": "Hasta 3 cuotas sin interés", "condicion": "MODO crédito Visa/MC", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Banco Comafi", "dias": [4], "beneficio": "15% desc. y 3 CSI", "condicion": "MODO crédito Visa/MC", "tope": "$10.000/mes", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco ICBC", "dias": [0,1,2,3,4,5,6], "beneficio": "Hasta 3 cuotas sin interés", "condicion": "Crédito Visa/MC", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Banco ICBC", "dias": [4], "beneficio": "20% desc. y hasta 3 CSI", "condicion": "MODO débito/crédito Visa/MC", "tope": "$6.000/semana", "canal": "Online" },
-
-  { "entidad": "Banco Macro", "dias": [0,1,2,3,4,5,6], "beneficio": "Solo 3 cuotas sin interés", "condicion": "Desde $60.000, crédito Visa/MC/Amex", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Banco Macro", "dias": [0], "beneficio": "10% de descuento", "condicion": "MODO crédito Amex/Visa/MC", "tope": "$15.000/mes", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco Hipotecario", "dias": [0,1,2,3,4,5,6], "beneficio": "Hasta 3 cuotas sin interés", "condicion": "MODO crédito Visa", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Banco Hipotecario", "dias": [0], "beneficio": "25% de descuento", "condicion": "MODO débito Visa", "tope": "$10.000/mes", "canal": "Sucursal y Online" },
-
-  { "entidad": "BBVA", "dias": [0], "beneficio": "Hasta 3 cuotas sin interés", "condicion": "MODO crédito Visa/MC", "tope": "", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco Santander", "dias": [0,1,2,3,4,5,6], "beneficio": "Hasta 3 cuotas sin interés", "condicion": "Crédito Visa/Amex/MC", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Banco Santander", "dias": [1], "beneficio": "25% desc. y hasta 3 CSI (Sorpresa)", "condicion": "MODO crédito/débito Visa", "tope": "$15.000/mes", "canal": "Sucursal y Online" },
-  { "entidad": "Banco Santander", "dias": [1], "beneficio": "15% desc. y hasta 3 CSI (Cartera Gral)", "condicion": "MODO crédito/débito Visa", "tope": "$9.000/mes", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco Columbia", "dias": [0], "beneficio": "15% de ahorro", "condicion": "Crédito Visa/MC", "tope": "$10.000/mes", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco de Córdoba", "dias": [0,1,2,3,4,5,6], "beneficio": "Solo 4 cuotas sin interés", "condicion": "Crédito Visa/MC", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Banco de Córdoba", "dias": [0], "beneficio": "35% desc. y 4 CSI (Renta Alta)", "condicion": "Crédito Visa/MC", "tope": "$15.000/compra", "canal": "Sucursal y Online" },
-  { "entidad": "Banco de Córdoba", "dias": [0], "beneficio": "30% desc. y 4 CSI (Cartera Gral)", "condicion": "Crédito Visa/MC", "tope": "$10.000/compra", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco Provincia", "dias": [3,4], "beneficio": "Solo 4 cuotas sin interés", "condicion": "Crédito Visa/MC", "tope": "", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco Patagonia", "dias": [4], "beneficio": "20% de descuento", "condicion": "Crédito MasterCard", "tope": "$20.000/mes", "canal": "Sucursal y Online" },
-  { "entidad": "Banco Patagonia", "dias": [4], "beneficio": "Hasta 3 cuotas sin interés", "condicion": "Crédito MasterCard", "tope": "", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco Coinag", "dias": [3], "beneficio": "20% de descuento", "condicion": "Crédito Visa", "tope": "$10.000/mes", "canal": "Sucursal y Online" },
-
-  { "entidad": "Brubank", "dias": [0,1,2,3,4,5,6], "beneficio": "Solo 3 y 6 cuotas sin interés", "condicion": "Crédito Visa", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Brubank", "dias": [4], "beneficio": "20% de descuento", "condicion": "Crédito/Débito Visa", "tope": "$4.000/semana", "canal": "Sucursal y Online" },
-  { "entidad": "Brubank", "dias": [4,5,6], "beneficio": "BruPlus: 30% reintegro (ruleta)", "condicion": "Crédito/Débito Visa", "tope": "$5.000/semana", "canal": "Sucursal y Online" },
-  { "entidad": "Brubank", "dias": [0,1,2,3,4,5,6], "beneficio": "UltraPlus: 30% reintegro", "condicion": "Crédito/Débito Visa", "tope": "$6.000/semana", "canal": "Sucursal y Online" },
-
-  { "entidad": "Mercado Pago", "dias": [4], "beneficio": "20% desc. (Especial NOA/Salta - 1ra compra)", "condicion": "Dinero en cuenta", "tope": "$8.000", "canal": "Sucursal" },
-  { "entidad": "Mercado Pago", "dias": [2], "beneficio": "20% de descuento", "condicion": "Desde $50.000, Tarjeta Crédito MP", "tope": "$12.000/mes", "canal": "Sucursal y Online" },
-  { "entidad": "Mercado Pago", "dias": [0], "beneficio": "Navidad: 20% de descuento", "condicion": "Desde $80.000, dinero en cuenta", "tope": "$20.000", "canal": "Sucursal", "solo_fecha": "2026-12-21" },
-  { "entidad": "Mercado Pago", "dias": [0,1,2,3,4,5,6], "beneficio": "Solo 2 cuotas sin interés", "condicion": "Desde $50.000, Crédito / TC MP", "tope": "", "canal": "Sucursal" },
-  { "entidad": "Mercado Pago", "dias": [0,1,2,3,4,5,6], "beneficio": "Solo 3 cuotas sin interés", "condicion": "Desde $75.000 (TC) / $150.000 (TC MP)", "tope": "", "canal": "Sucursal" },
-
-  { "entidad": "Banco del Sol", "dias": [2], "beneficio": "20% de descuento", "condicion": "Débito Visa (BIN 454970)", "tope": "$10.000/mes", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco Entre Ríos", "dias": [0,1,2,3,4,5,6], "beneficio": "Hasta 3 cuotas sin interés", "condicion": "MODO crédito Visa/MC", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Banco Entre Ríos", "dias": [4], "beneficio": "15% desc. y hasta 3 CSI", "condicion": "MODO crédito Visa/MC", "tope": "$10.000/mes", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco Santa Fe", "dias": [0,1,2,3,4,5,6], "beneficio": "Hasta 3 cuotas sin interés", "condicion": "MODO crédito Visa/MC", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Banco Santa Fe", "dias": [4], "beneficio": "15% desc. y hasta 3 CSI", "condicion": "MODO crédito Visa/MC", "tope": "$10.000/mes", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco San Juan", "dias": [0,1,2,3,4,5,6], "beneficio": "Hasta 3 cuotas sin interés", "condicion": "MODO crédito Visa/MC", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Banco San Juan", "dias": [4], "beneficio": "15% desc. y hasta 3 CSI", "condicion": "MODO crédito Visa/MC", "tope": "$10.000/mes", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco Santa Cruz", "dias": [0,1,2,3,4,5,6], "beneficio": "Hasta 3 cuotas sin interés", "condicion": "MODO crédito Visa/MC", "tope": "", "canal": "Sucursal y Online" },
-  { "entidad": "Banco Santa Cruz", "dias": [4], "beneficio": "15% desc. y hasta 3 CSI", "condicion": "MODO crédito Visa/MC", "tope": "$10.000/mes", "canal": "Sucursal y Online" },
-
-  { "entidad": "Banco de La Pampa", "dias": [1], "beneficio": "25% de descuento", "condicion": "Crédito Visa/MC Caldén", "tope": "$20.000/mes", "canal": "Sucursal y Online" }
+  {
+    "entidad": "American Express",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "3 cuotas sin interés",
+    "condicion": "Tarjetas Amex Propietarias",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "American Express",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "6 cuotas sin interés",
+    "condicion": "Tarjetas Amex Propietarias",
+    "tope": "",
+    "canal": "Sucursal"
+  },
+  {
+    "entidad": "American Express",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Reintegro $30.000 + hasta 3 CSI",
+    "condicion": "The Platinum Card, acumulando $150.000/mes",
+    "tope": "$30.000/mes",
+    "canal": "Sucursal y Online",
+    "hasta": "2026-12-31"
+  },
+  {
+    "entidad": "Tarjeta Naranja",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Hasta 3 cuotas sin interés (Plan Z)",
+    "condicion": "Crédito",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Tarjeta Naranja",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Solo 6 CSI (Especial NOA/Salta)",
+    "condicion": "Crédito",
+    "tope": "",
+    "canal": "Sucursal"
+  },
+  {
+    "entidad": "Tarjeta Naranja",
+    "dias": [
+      0
+    ],
+    "beneficio": "10% desc. y solo 3 CSI (Especial NOA/Salta)",
+    "condicion": "Crédito",
+    "tope": "",
+    "canal": "Sucursal",
+    "solo_fecha": "2026-12-21"
+  },
+  {
+    "entidad": "Tarjeta Naranja",
+    "dias": [
+      2
+    ],
+    "beneficio": "30% desc. y 3 CSI (Plan Z)",
+    "condicion": "Crédito",
+    "tope": "$15.000/mes",
+    "canal": "Online"
+  },
+  {
+    "entidad": "Banco Galicia",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Solo 3 cuotas sin interés",
+    "condicion": "Visa, MC y Amex",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Galicia",
+    "dias": [
+      3
+    ],
+    "beneficio": "25% de ahorro",
+    "condicion": "MODO con Débito Visa",
+    "tope": "$15.000/mes",
+    "canal": "Sucursal"
+  },
+  {
+    "entidad": "Banco Galicia",
+    "dias": [
+      1,
+      2
+    ],
+    "beneficio": "Navidad: 25% desc. y hasta 3 CSI",
+    "condicion": "MODO con Crédito/Débito Visa, MC, Amex",
+    "tope": "$30.000/evento",
+    "canal": "Sucursal y Online",
+    "desde": "2026-12-22",
+    "hasta": "2026-12-23"
+  },
+  {
+    "entidad": "Banco Galicia",
+    "dias": [
+      1,
+      2
+    ],
+    "beneficio": "Navidad: 20% desc. y hasta 3 CSI",
+    "condicion": "MODO con Crédito/Débito Visa, MC, Amex",
+    "tope": "$20.000/evento",
+    "canal": "Sucursal y Online",
+    "desde": "2026-12-22",
+    "hasta": "2026-12-23"
+  },
+  {
+    "entidad": "Banco Nación",
+    "dias": [
+      0
+    ],
+    "beneficio": "Jubilados: 10% desc. y hasta 3 CSI",
+    "condicion": "MODO crédito Visa/MC o débito BIN 551792",
+    "tope": "$10.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Nación",
+    "dias": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "beneficio": "Solo 3 cuotas sin interés",
+    "condicion": "Crédito MasterCard",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Nación",
+    "dias": [
+      5
+    ],
+    "beneficio": "20% desc. y solo 6 CSI",
+    "condicion": "Desde $60.000, MODO crédito MasterCard",
+    "tope": "$20.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Comafi",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Hasta 3 cuotas sin interés",
+    "condicion": "MODO crédito Visa/MC",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Comafi",
+    "dias": [
+      4
+    ],
+    "beneficio": "15% desc. y 3 CSI",
+    "condicion": "MODO crédito Visa/MC",
+    "tope": "$10.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco ICBC",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Hasta 3 cuotas sin interés",
+    "condicion": "Crédito Visa/MC",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco ICBC",
+    "dias": [
+      4
+    ],
+    "beneficio": "20% desc. y hasta 3 CSI",
+    "condicion": "MODO débito/crédito Visa/MC",
+    "tope": "$6.000/semana",
+    "canal": "Online"
+  },
+  {
+    "entidad": "Banco Macro",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Solo 3 cuotas sin interés",
+    "condicion": "Desde $60.000, crédito Visa/MC/Amex",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Macro",
+    "dias": [
+      0
+    ],
+    "beneficio": "10% de descuento + 3 CSI",
+    "condicion": "MODO crédito Visa/MC/Amex, desde $60.000",
+    "tope": "$15.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Hipotecario",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Hasta 3 cuotas sin interés",
+    "condicion": "MODO crédito Visa",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Hipotecario",
+    "dias": [
+      0
+    ],
+    "beneficio": "25% de descuento",
+    "condicion": "MODO débito Visa",
+    "tope": "$10.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "BBVA",
+    "dias": [
+      0
+    ],
+    "beneficio": "Hasta 3 cuotas sin interés",
+    "condicion": "MODO crédito Visa/MC",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Santander",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Hasta 3 cuotas sin interés",
+    "condicion": "Crédito Visa/Amex/MC",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Santander",
+    "dias": [
+      1
+    ],
+    "beneficio": "25% desc. y hasta 3 CSI (Sorpresa)",
+    "condicion": "MODO crédito/débito Visa",
+    "tope": "$15.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Santander",
+    "dias": [
+      1
+    ],
+    "beneficio": "15% desc. y hasta 3 CSI (Cartera Gral)",
+    "condicion": "MODO crédito/débito Visa",
+    "tope": "$9.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Columbia",
+    "dias": [
+      0
+    ],
+    "beneficio": "15% de ahorro",
+    "condicion": "Crédito Visa/MC",
+    "tope": "$10.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco de Córdoba",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Solo 4 cuotas sin interés",
+    "condicion": "Crédito Visa/MC",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco de Córdoba",
+    "dias": [
+      0
+    ],
+    "beneficio": "35% desc. y 4 CSI (Renta Alta)",
+    "condicion": "Crédito Visa/MC",
+    "tope": "$15.000/compra",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco de Córdoba",
+    "dias": [
+      0
+    ],
+    "beneficio": "30% desc. y 4 CSI (Cartera Gral)",
+    "condicion": "EXCLUSIVO MODO crédito Visa/MC",
+    "tope": "$10.000",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Provincia",
+    "dias": [
+      3,
+      4
+    ],
+    "beneficio": "Solo 4 cuotas sin interés",
+    "condicion": "Crédito Visa/MC",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Patagonia",
+    "dias": [
+      4
+    ],
+    "beneficio": "20% de descuento",
+    "condicion": "Crédito MasterCard",
+    "tope": "$20.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Patagonia",
+    "dias": [
+      4
+    ],
+    "beneficio": "Hasta 3 cuotas sin interés",
+    "condicion": "Crédito MasterCard",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Coinag",
+    "dias": [
+      3
+    ],
+    "beneficio": "20% de descuento",
+    "condicion": "Crédito Visa",
+    "tope": "$10.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Brubank",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Solo 3 y 6 cuotas sin interés",
+    "condicion": "Crédito Visa",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Brubank",
+    "dias": [
+      4
+    ],
+    "beneficio": "20% de descuento",
+    "condicion": "Visa Débito",
+    "tope": "$2.000/semana",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Brubank",
+    "dias": [
+      4,
+      5,
+      6
+    ],
+    "beneficio": "BruPlus: 30% reintegro (ruleta)",
+    "condicion": "Visa Débito (Exclusivo BruPlus)",
+    "tope": "$4.000/semana",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Brubank",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "UltraPlus: 30% reintegro",
+    "condicion": "Crédito/Débito Visa",
+    "tope": "$6.000/semana",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Mercado Pago",
+    "dias": [
+      4
+    ],
+    "beneficio": "20% desc. (Especial NOA/Salta - 1ra compra)",
+    "condicion": "Dinero en cuenta",
+    "tope": "$8.000",
+    "canal": "Sucursal"
+  },
+  {
+    "entidad": "Mercado Pago",
+    "dias": [
+      2
+    ],
+    "beneficio": "20% de descuento",
+    "condicion": "Desde $50.000, Tarjeta Crédito MP",
+    "tope": "$12.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Mercado Pago",
+    "dias": [
+      0
+    ],
+    "beneficio": "Navidad: 20% de descuento",
+    "condicion": "Desde $80.000, dinero en cuenta",
+    "tope": "$20.000",
+    "canal": "Sucursal",
+    "solo_fecha": "2026-12-21"
+  },
+  {
+    "entidad": "Mercado Pago",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Solo 2 cuotas sin interés",
+    "condicion": "Desde $50.000, Crédito / TC MP",
+    "tope": "",
+    "canal": "Sucursal"
+  },
+  {
+    "entidad": "Mercado Pago",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Solo 3 cuotas sin interés",
+    "condicion": "Desde $75.000 (TC) / $150.000 (TC MP)",
+    "tope": "",
+    "canal": "Sucursal"
+  },
+  {
+    "entidad": "Banco del Sol",
+    "dias": [
+      2
+    ],
+    "beneficio": "20% de descuento",
+    "condicion": "Débito Visa (BIN 454970)",
+    "tope": "$10.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Entre Ríos",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Hasta 3 cuotas sin interés",
+    "condicion": "MODO crédito Visa/MC",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Entre Ríos",
+    "dias": [
+      4
+    ],
+    "beneficio": "15% desc. y hasta 3 CSI",
+    "condicion": "MODO crédito Visa/MC",
+    "tope": "$10.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Santa Fe",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Hasta 3 cuotas sin interés",
+    "condicion": "MODO crédito Visa/MC",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Santa Fe",
+    "dias": [
+      4
+    ],
+    "beneficio": "15% desc. y hasta 3 CSI",
+    "condicion": "MODO crédito Visa/MC",
+    "tope": "$10.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco San Juan",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Hasta 3 cuotas sin interés",
+    "condicion": "MODO crédito Visa/MC",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco San Juan",
+    "dias": [
+      4
+    ],
+    "beneficio": "15% desc. y hasta 3 CSI",
+    "condicion": "MODO crédito Visa/MC",
+    "tope": "$10.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Santa Cruz",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "Hasta 3 cuotas sin interés",
+    "condicion": "MODO crédito Visa/MC",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco Santa Cruz",
+    "dias": [
+      4
+    ],
+    "beneficio": "15% desc. y hasta 3 CSI",
+    "condicion": "MODO crédito Visa/MC",
+    "tope": "$10.000/mes",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "Banco de La Pampa",
+    "dias": [
+      1
+    ],
+    "beneficio": "25% de descuento",
+    "condicion": "Caldén · Visa · Mastercard",
+    "tope": "",
+    "canal": "Sucursal y Online"
+  },
+  {
+    "entidad": "BBVA",
+    "dias": [
+      0
+    ],
+    "beneficio": "30% de ahorro + 3 CSI",
+    "condicion": "EXCLUSIVO MODO con tarjetas Mastercard",
+    "tope": "$15.000",
+    "canal": "Sucursal"
+  },
+  {
+    "entidad": "Cuenta DNI",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "beneficio": "20% de ahorro",
+    "condicion": "Cuenta DNI (Lunes a Viernes)",
+    "tope": "$6.000/semana",
+    "canal": "Sucursal"
+  },
+  {
+    "entidad": "Banco del Sol",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "20% de ahorro + 3 CSI",
+    "condicion": "Tarjetas Sol Farmacity Brick",
+    "tope": "$10.000/transacción",
+    "canal": "Sucursal"
+  },
+  {
+    "entidad": "Tarjeta Tuya",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "beneficio": "3 cuotas sin interés",
+    "condicion": "Tarjetas de Crédito",
+    "tope": "",
+    "canal": "Sucursal"
+  }
 ]
