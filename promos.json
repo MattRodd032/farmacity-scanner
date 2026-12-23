@@ -32,7 +32,7 @@
     "canal": "Sucursal"
   },
   {
-    "entidad": "American Express",
+    "entidad": "American Express (The Platinum Card)",
     "dias": [
       0,
       1,
@@ -43,7 +43,7 @@
       6
     ],
     "beneficio": "Reintegro $30.000 + hasta 3 CSI",
-    "condicion": "The Platinum Card, acumulando $150.000/mes",
+    "condicion": "Acumulando $150.000/mes",
     "tope": "$30.000/mes",
     "canal": "Sucursal y Online",
     "hasta": "2026-12-31"
@@ -128,37 +128,37 @@
     "canal": "Sucursal"
   },
   {
-    "entidad": "Banco Galicia",
+    "entidad": "Banco Galicia (Éminent)",
     "dias": [
       1,
       2
     ],
     "beneficio": "Navidad: 25% desc. y hasta 3 CSI",
-    "condicion": "Éminent · EXCLUSIVO MODO (Visa, MC, Amex). Desc. Crédito/Débito; 3 CSI solo Crédito",
+    "condicion": "EXCLUSIVO MODO (Visa, MC, Amex). Desc. Crédito/Débito; 3 CSI solo Crédito",
     "tope": "$30.000/evento",
     "canal": "Sucursal y Online",
     "desde": "2026-12-22",
     "hasta": "2026-12-23"
   },
   {
-    "entidad": "Banco Galicia",
+    "entidad": "Banco Galicia (Cartera General)",
     "dias": [
       1,
       2
     ],
     "beneficio": "Navidad: 20% desc. y hasta 3 CSI",
-    "condicion": "Cartera Gral · EXCLUSIVO MODO (Visa, MC, Amex). Desc. Crédito/Débito; 3 CSI solo Crédito",
+    "condicion": "EXCLUSIVO MODO (Visa, MC, Amex). Desc. Crédito/Débito; 3 CSI solo Crédito",
     "tope": "$20.000/evento",
     "canal": "Sucursal y Online",
     "desde": "2026-12-22",
     "hasta": "2026-12-23"
   },
   {
-    "entidad": "Banco Nación",
+    "entidad": "Banco Nación (Jubilados)",
     "dias": [
       0
     ],
-    "beneficio": "Jubilados: 10% desc. y hasta 3 CSI",
+    "beneficio": "10% desc. y hasta 3 CSI",
     "condicion": "MODO crédito Visa/MC o débito BIN 551792",
     "tope": "$10.000/mes",
     "canal": "Sucursal y Online"
@@ -317,21 +317,21 @@
     "canal": "Sucursal y Online"
   },
   {
-    "entidad": "Banco Santander",
+    "entidad": "Banco Santander (Sorpresa)",
     "dias": [
       1
     ],
-    "beneficio": "25% desc. y hasta 3 CSI (Sorpresa)",
+    "beneficio": "25% desc. y hasta 3 CSI",
     "condicion": "MODO crédito/débito Visa",
     "tope": "$15.000/mes",
     "canal": "Sucursal y Online"
   },
   {
-    "entidad": "Banco Santander",
+    "entidad": "Banco Santander (Cartera General)",
     "dias": [
       1
     ],
-    "beneficio": "15% desc. y hasta 3 CSI (Cartera Gral)",
+    "beneficio": "15% desc. y hasta 3 CSI",
     "condicion": "MODO crédito/débito Visa",
     "tope": "$9.000/mes",
     "canal": "Sucursal y Online"
@@ -363,21 +363,21 @@
     "canal": "Sucursal y Online"
   },
   {
-    "entidad": "Banco de Córdoba",
+    "entidad": "Banco de Córdoba (Renta Alta)",
     "dias": [
       0
     ],
-    "beneficio": "35% desc. y 4 CSI (Renta Alta)",
+    "beneficio": "35% desc. y 4 CSI",
     "condicion": "Crédito Visa/MC",
     "tope": "$15.000/compra",
     "canal": "Sucursal y Online"
   },
   {
-    "entidad": "Banco de Córdoba",
+    "entidad": "Banco de Córdoba (Cartera General)",
     "dias": [
       0
     ],
-    "beneficio": "30% desc. y 4 CSI (Cartera Gral)",
+    "beneficio": "30% desc. y 4 CSI",
     "condicion": "EXCLUSIVO MODO crédito Visa/MC",
     "tope": "$10.000",
     "canal": "Sucursal y Online"
@@ -440,7 +440,7 @@
     "canal": "Sucursal y Online"
   },
   {
-    "entidad": "Brubank",
+    "entidad": "Brubank (Cartera General)",
     "dias": [
       4
     ],
@@ -450,19 +450,19 @@
     "canal": "Sucursal y Online"
   },
   {
-    "entidad": "Brubank",
+    "entidad": "Brubank (BruPlus)",
     "dias": [
       4,
       5,
       6
     ],
-    "beneficio": "BruPlus: 30% reintegro (ruleta)",
-    "condicion": "Visa Débito (Exclusivo BruPlus)",
+    "beneficio": "30% reintegro (ruleta)",
+    "condicion": "Visa Débito",
     "tope": "$4.000/semana",
     "canal": "Sucursal y Online"
   },
   {
-    "entidad": "Brubank",
+    "entidad": "Brubank (UltraPlus)",
     "dias": [
       0,
       1,
@@ -472,7 +472,7 @@
       5,
       6
     ],
-    "beneficio": "UltraPlus: 30% reintegro",
+    "beneficio": "30% reintegro",
     "condicion": "Crédito/Débito Visa",
     "tope": "$6.000/semana",
     "canal": "Sucursal y Online"
