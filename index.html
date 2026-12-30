@@ -450,7 +450,15 @@
         const res = await fetch(`/api/producto/${ean}`);
         const d = await res.json();
         if (!d.encontrado) {
-          cont.innerHTML = `<div class="card">No se encontró el código <b>${ean}</b> en farmacity.com. Probá escribiendo el nombre del producto arriba.</div>`;
+          const eanLimpio = String(ean).replace(/[^a-zA-Z0-9_-]/g, "");
+          cont.innerHTML = `
+            <div class="card">
+              <div>No se encontró el código <b>${ean}</b> en farmacity.com. Probá escribiendo el nombre del producto arriba.</div>
+              <input id="inputFotoEAN" type="file" accept="image/*" capture="environment" style="display:none" onchange="guardarFotoEAN(event, '${eanLimpio}')" />
+              <button style="width:100%; margin-top:12px; background:#d97706;" onclick="document.getElementById('inputFotoEAN').click()">Tomar foto (guardar como ${eanLimpio}.jpg)</button>
+              <div id="estadoFotoEAN" class="muted" style="margin-top:8px;"></div>
+            </div>
+          `;
           return;
         }
 
@@ -527,6 +535,46 @@
       } catch (e) {
         listaEl.innerHTML = "<li class='muted'>Error cargando promos bancarias de hoy.</li>";
       }
+    }
+
+    function guardarFotoEAN(event, ean) {
+      const file = event.target.files && event.target.files[0];
+      const estado = document.getElementById("estadoFotoEAN");
+      if (!file) return;
+      if (estado) estado.textContent = "Procesando foto...";
+
+      const img = new Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(objUrl);
+
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            if (estado) estado.textContent = "Error al generar la imagen.";
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${ean}.jpg`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          if (estado) estado.textContent = `Foto guardada como ${ean}.jpg en Descargas.`;
+        }, "image/jpeg", 0.9);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        if (estado) estado.textContent = "No se pudo leer la imagen.";
+      };
+      img.src = objUrl;
+      event.target.value = "";
     }
 
   </script>
