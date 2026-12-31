@@ -13,6 +13,7 @@ app = FastAPI()
 # Códigos de barras físicos distintos que corresponden a otro EAN en farmacity.com
 EAN_ALIASES = {
     "4006000016719": "4005808555765",  # Nivea Sun Protect & Hydrate FPS 50 x 200 ml
+    "7799054070154": "7799054063453",  # Suplemento Dietario Pure Wellness B12 Plus x 30 Comp
 }
 
 HEADERS = {
