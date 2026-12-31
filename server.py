@@ -6,6 +6,7 @@ import requests
 from datetime import datetime, timedelta, timezone
 import re
 from urllib.parse import quote
+import time
 
 app = FastAPI()
 
@@ -98,17 +99,42 @@ def formatear_producto(p: dict, ean_buscado: str, origen: str = "ean_exacto") ->
         "url": p.get("link", ""),
     }
 
-def consultar_vtex(query_str: str) -> list:
-    url = f"https://www.farmacity.com/api/catalog_system/pub/products/search?{query_str}"
+CACHE_PRODUCTOS: dict[str, tuple[float, dict]] = {}
+CACHE_TTL_SEG = 900  # 15 minutos
+
+SITIOS_FALLBACK_VTEX = [
+    ("simplicity.com.ar", "https://www.simplicity.com.ar"),
+    ("getthelook.com.ar", "https://www.getthelook.com.ar"),
+    ("thefoodmarket.com.ar", "https://www.thefoodmarket.com.ar"),
+]
+
+def consultar_vtex(query_str: str, base_url: str = "https://www.farmacity.com") -> list:
+    url = f"{base_url}/api/catalog_system/pub/products/search?{query_str}"
     r = requests.get(url, headers=HEADERS, timeout=10)
     if r.ok:
         return r.json()
     return []
 
+def cache_get(ean: str) -> dict | None:
+    item = CACHE_PRODUCTOS.get(ean)
+    if not item:
+        return None
+    ts, data = item
+    if time.time() - ts > CACHE_TTL_SEG:
+        CACHE_PRODUCTOS.pop(ean, None)
+        return None
+    return data
+
+def cache_set(ean: str, data: dict) -> dict:
+    CACHE_PRODUCTOS[ean] = (time.time(), data)
+    return data
+
 def buscar_nombre_externo(ean: str) -> str:
     # 1. Cadenas argentinas VTEX (devuelven el nombre exacto en español)
     sitios_vtex = [
         "https://www.simplicity.com.ar",
+        "https://www.getthelook.com.ar",
+        "https://www.thefoodmarket.com.ar",
         "https://www.farmaonline.com",
     ]
     for sitio in sitios_vtex:
@@ -160,30 +186,46 @@ def buscar_producto(ean: str):
     ean_original = ean
     ean = EAN_ALIASES.get(ean, ean)
 
+    en_cache = cache_get(ean_original)
+    if en_cache is not None:
+        return en_cache
+
     try:
         # 1. EAN exacto
         data = consultar_vtex(f"fq=alternateIds_Ean:{ean}")
         if data:
-            return formatear_producto(data[0], ean_original, "alias_ean" if ean_original != ean else "ean_exacto")
+            res = formatear_producto(data[0], ean_original, "alias_ean" if ean_original != ean else "ean_exacto")
+            return cache_set(ean_original, res)
 
         # 2. productReference
         data = consultar_vtex(f"fq=productReference:{ean}")
         if data:
-            return formatear_producto(data[0], ean, "product_reference")
+            return cache_set(ean_original, formatear_producto(data[0], ean, "product_reference"))
 
         # 3. Texto libre por EAN
         data = consultar_vtex(f"ft={ean}")
         if data:
-            return formatear_producto(data[0], ean, "texto_ean")
+            return cache_set(ean_original, formatear_producto(data[0], ean, "texto_ean"))
 
-        # 4. Puente externo (Open Beauty / Food Facts) -> búsqueda por nombre en Farmacity
+        # 4. Fallback directo en otros dominios VTEX de Farmacity S.A.
+        for dominio, base_url in SITIOS_FALLBACK_VTEX:
+            try:
+                data = consultar_vtex(f"fq=alternateIds_Ean:{ean}", base_url=base_url)
+                if data:
+                    res = formatear_producto(data[0], ean_original, f"fallback_{dominio}")
+                    res["origen"] = dominio
+                    return cache_set(ean_original, res)
+            except Exception:
+                continue
+
+        # 5. Puente externo -> búsqueda por nombre en Farmacity
         nombre_ext = buscar_nombre_externo(ean)
         if nombre_ext:
             data = consultar_vtex(f"ft={quote(nombre_ext)}")
             if data:
                 res = formatear_producto(data[0], ean, "coincidencia_externa")
                 res["nombre_externo"] = nombre_ext
-                return res
+                return cache_set(ean_original, res)
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Error consultando Farmacity: {e}")
 

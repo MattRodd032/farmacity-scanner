@@ -176,7 +176,8 @@
     }
 
     function estiloMarca(entidad) {
-      const s = BRAND_STYLES[entidad] || { bg: "#334155", color: "#fff" };
+      const base = String(entidad || "").split(" (")[0].trim();
+      const s = BRAND_STYLES[entidad] || BRAND_STYLES[base] || { bg: "#334155", color: "#fff" };
       return `background:${s.bg};color:${s.color};`;
     }
 
